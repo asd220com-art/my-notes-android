@@ -46,7 +46,8 @@ object NoteMapper {
             labelId = entity.labelId,
             colorKey = entity.colorKey,
             backgroundId = entity.backgroundId,
-            reminderAt = entity.reminderAt
+            reminderAt = entity.reminderAt,
+            reminderRepeat = entity.reminderRepeat
         )
     }
 
@@ -67,7 +68,8 @@ object NoteMapper {
             labelId = note.labelId,
             colorKey = note.colorKey,
             backgroundId = note.backgroundId,
-            reminderAt = note.reminderAt
+            reminderAt = note.reminderAt,
+            reminderRepeat = note.reminderRepeat
         )
     }
 }

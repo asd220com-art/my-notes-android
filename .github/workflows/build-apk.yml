@@ -35,19 +35,19 @@ jobs:
         run: ./gradlew assembleRelease --no-daemon
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/release/app-release.apk MyNotes-v1.0.0.apk
+        run: cp app/build/outputs/apk/release/app-release.apk MyNotes-v1.1.0.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MyNotes-v1.0.0-APK
-          path: MyNotes-v1.0.0.apk
+          name: MyNotes-v1.1.0-APK
+          path: MyNotes-v1.1.0.apk
 
-      - name: Attach APK to GitHub Release v1.0.0
+      - name: Attach APK to GitHub Release v1.1.0
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: "ملاحظاتي v1.0.0 — الإصدار الأول"
-          files: MyNotes-v1.0.0.apk
+          tag_name: v1.1.0
+          name: "ملاحظاتي v1.1.0 — قوالب وتصدير PDF وتذكيرات متكررة"
+          files: MyNotes-v1.1.0.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

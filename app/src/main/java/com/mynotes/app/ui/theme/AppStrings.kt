@@ -178,7 +178,16 @@ data class AppStrings(
     val packageLabel: String,
     val statsNotes: (Int) -> String,
     val statsRecordings: (Int) -> String,
-    val openGithub: String
+    val openGithub: String,
+    // Templates, PDF & Recurring Reminders
+    val templates: String,
+    val exportPdf: String,
+    val pdfFailed: String,
+    val repeatLabel: String,
+    val repeatNone: String,
+    val repeatDaily: String,
+    val repeatWeekly: String,
+    val repeatMonthly: String
 )
 
 private val ArabicStrings = AppStrings(
@@ -349,7 +358,15 @@ private val ArabicStrings = AppStrings(
     packageLabel = "اسم الحزمة",
     statsNotes = { "$it ملاحظة" },
     statsRecordings = { "$it تسجيل صوتي" },
-    openGithub = "صفحة المشروع على GitHub"
+    openGithub = "صفحة المشروع على GitHub",
+    templates = "قوالب جاهزة",
+    exportPdf = "تصدير كملف PDF",
+    pdfFailed = "تعذّر إنشاء ملف PDF",
+    repeatLabel = "التكرار",
+    repeatNone = "مرة واحدة",
+    repeatDaily = "يوميًا",
+    repeatWeekly = "أسبوعيًا",
+    repeatMonthly = "شهريًا"
 )
 
 private val EnglishStrings = AppStrings(
@@ -520,7 +537,15 @@ private val EnglishStrings = AppStrings(
     packageLabel = "Package",
     statsNotes = { "$it notes" },
     statsRecordings = { "$it recordings" },
-    openGithub = "GitHub repository"
+    openGithub = "GitHub repository",
+    templates = "Templates",
+    exportPdf = "Export as PDF",
+    pdfFailed = "Could not create PDF file",
+    repeatLabel = "Repeat",
+    repeatNone = "Once",
+    repeatDaily = "Daily",
+    repeatWeekly = "Weekly",
+    repeatMonthly = "Monthly"
 )
 
 @Composable

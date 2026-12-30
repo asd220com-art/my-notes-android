@@ -57,8 +57,8 @@ interface NoteDao {
     @Query("UPDATE notes SET deletedAt = :deletedAt, isPinned = 0 WHERE id IN (:ids)")
     suspend fun setDeletedAtForNotes(ids: List<String>, deletedAt: Long)
 
-    @Query("UPDATE notes SET reminderAt = :reminderAt WHERE id = :id")
-    suspend fun setReminder(id: String, reminderAt: Long)
+    @Query("UPDATE notes SET reminderAt = :reminderAt, reminderRepeat = :repeat WHERE id = :id")
+    suspend fun setReminder(id: String, reminderAt: Long, repeat: String = "none")
 }
 
 @Dao

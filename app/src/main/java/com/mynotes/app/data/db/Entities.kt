@@ -24,7 +24,8 @@ data class NoteEntity(
     val labelId: String = "",
     val colorKey: String = "", // "" or "1".."8"
     val backgroundId: String = "", // "" or bg preset id
-    val reminderAt: Long = 0L
+    val reminderAt: Long = 0L,
+    val reminderRepeat: String = "none" // "none" | "daily" | "weekly" | "monthly"
 )
 
 @Entity(tableName = "labels")
@@ -51,7 +52,8 @@ data class Note(
     val labelId: String = "",
     val colorKey: String = "",
     val backgroundId: String = "",
-    val reminderAt: Long = 0L
+    val reminderAt: Long = 0L,
+    val reminderRepeat: String = "none"
 ) {
     val firstImagePath: String?
         get() = parts.firstOrNull { it.type == "img" && it.src.isNotBlank() }?.src

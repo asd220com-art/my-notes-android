@@ -188,6 +188,17 @@ private fun MyNotesAppRoot(
                             if (note != null) currentScreen = AppScreen.Editor(note)
                         }
                     },
+                    onCreateFromTemplate = { template ->
+                        val isAr = com.mynotes.app.data.model.AppLanguage.AR == homeState.settings.language ||
+                            (homeState.settings.language == com.mynotes.app.data.model.AppLanguage.SYSTEM &&
+                                java.util.Locale.getDefault().language == "ar")
+                        val note = template.toNote(
+                            isArabic = isAr,
+                            labelId = if (homeState.section == NoteSection.LABEL) homeState.activeLabelId else ""
+                        )
+                        viewModel.saveNote(note)
+                        currentScreen = AppScreen.Editor(note)
+                    },
                     onOpenSettings = { currentScreen = AppScreen.Settings },
                     onSelectSection = viewModel::selectSection,
                     onSearchActiveChange = viewModel::setSearchActive,
@@ -259,11 +270,17 @@ private fun MyNotesAppRoot(
                     onTogglePlayRecording = { rec -> viewModel.audioManager.togglePlayback(rec) },
                     onSeekRecording = { id, frac -> viewModel.audioManager.seekTo(id, frac) },
                     onDeleteRecordingFile = viewModel::deleteRecordingFile,
-                    onSetReminder = { note, ts -> viewModel.setReminder(note, ts, s.reminderSaved) },
+                    onSetReminder = { note, ts, repeat -> viewModel.setReminder(note, ts, repeat, s.reminderSaved) },
                     onRemoveReminder = { noteId -> viewModel.removeReminder(noteId, s.reminderRemoved) },
                     onCopyText = { txt -> viewModel.copyTextToClipboard(txt, s.copiedTxt) },
                     onShareText = viewModel::shareNoteAsText,
                     onShareFile = viewModel::shareNoteAsFile,
+                    onExportPdf = { note ->
+                        val isAr = com.mynotes.app.data.model.AppLanguage.AR == homeState.settings.language ||
+                            (homeState.settings.language == com.mynotes.app.data.model.AppLanguage.SYSTEM &&
+                                java.util.Locale.getDefault().language == "ar")
+                        viewModel.shareNoteAsPdf(note, isAr, s.pdfFailed)
+                    },
                     onShowMessage = { msg -> viewModel.showToast(msg) }
                 )
 

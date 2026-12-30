@@ -157,11 +157,12 @@ fun EditorScreen(
     onTogglePlayRecording: (VoiceRecording) -> Unit,
     onSeekRecording: (String, Float) -> Unit,
     onDeleteRecordingFile: (VoiceRecording) -> Unit,
-    onSetReminder: (Note, Long) -> Unit,
+    onSetReminder: (Note, Long, String) -> Unit,
     onRemoveReminder: (String) -> Unit,
     onCopyText: (String) -> Unit,
     onShareText: (String) -> Unit,
     onShareFile: (String, String) -> Unit,
+    onExportPdf: (Note) -> Unit,
     onShowMessage: (String) -> Unit
 ) {
     val palette = LocalAppPalette.current
@@ -193,6 +194,7 @@ fun EditorScreen(
     var colorKey by remember(initialNote.id) { mutableStateOf(initialNote.colorKey) }
     var bgId by remember(initialNote.id) { mutableStateOf(initialNote.backgroundId) }
     var reminderAt by remember(initialNote.id) { mutableStateOf(initialNote.reminderAt) }
+    var reminderRepeat by remember(initialNote.id) { mutableStateOf(initialNote.reminderRepeat) }
     var updatedAt by remember(initialNote.id) { mutableStateOf(initialNote.updatedAt) }
     var savedLabel by remember(initialNote.id) {
         mutableStateOf(
@@ -253,6 +255,7 @@ fun EditorScreen(
             colorKey = colorKey,
             backgroundId = bgId,
             reminderAt = reminderAt,
+            reminderRepeat = reminderRepeat,
             updatedAt = ts
         )
     }
@@ -352,7 +355,7 @@ fun EditorScreen(
         showReminderSheet = true
     }
 
-    fun openCustomDateTimePicker() {
+    fun openCustomDateTimePicker(repeat: String) {
         val cal = Calendar.getInstance()
         DatePickerDialog(
             context,
@@ -365,8 +368,9 @@ fun EditorScreen(
                         }
                         if (picked.timeInMillis > System.currentTimeMillis()) {
                             reminderAt = picked.timeInMillis
+                            reminderRepeat = repeat
                             persistNow()
-                            onSetReminder(buildCurrentNote(false), picked.timeInMillis)
+                            onSetReminder(buildCurrentNote(false), picked.timeInMillis, repeat)
                         }
                     },
                     cal.get(Calendar.HOUR_OF_DAY),
@@ -987,6 +991,19 @@ fun EditorScreen(
                     }
                 )
                 SheetOptionRow(
+                    label = s.exportPdf,
+                    leading = { Icon(Icons.Rounded.InsertDriveFile, null, tint = palette.accent, modifier = Modifier.size(20.dp)) },
+                    onClick = {
+                        showShareSheet = false
+                        val current = buildCurrentNote(touchUpdated = false)
+                        if (NoteUtils.isNoteEmpty(current.title, current.parts, current.items, current.recordings)) {
+                            onShowMessage(s.writeFirst)
+                        } else {
+                            onExportPdf(current)
+                        }
+                    }
+                )
+                SheetOptionRow(
                     label = s.copyNote,
                     leading = { Icon(Icons.Rounded.ContentCopy, null, tint = palette.muted, modifier = Modifier.size(20.dp)) },
                     onClick = {
@@ -1042,17 +1059,20 @@ fun EditorScreen(
     if (showReminderSheet) {
         ReminderPickerSheet(
             hasReminder = reminderAt > System.currentTimeMillis(),
-            onSelectTimestamp = { ts ->
+            initialRepeat = reminderRepeat,
+            onSelectTimestamp = { ts, repeat ->
                 reminderAt = ts
+                reminderRepeat = repeat
                 persistNow(touchUpdated = false)
-                onSetReminder(buildCurrentNote(false), ts)
+                onSetReminder(buildCurrentNote(false), ts, repeat)
             },
             onRemove = {
                 reminderAt = 0L
+                reminderRepeat = "none"
                 persistNow(touchUpdated = false)
                 onRemoveReminder(initialNote.id)
             },
-            onPickCustom = { openCustomDateTimePicker() },
+            onPickCustom = { repeat -> openCustomDateTimePicker(repeat) },
             onDismiss = { showReminderSheet = false }
         )
     }

@@ -25,6 +25,7 @@ import com.mynotes.app.data.model.SortOrder
 import com.mynotes.app.data.model.ThemeMode
 import com.mynotes.app.data.model.ViewMode
 import com.mynotes.app.data.model.VoiceRecording
+import com.mynotes.app.export.PdfExporter
 import com.mynotes.app.reminder.ReminderScheduler
 import com.mynotes.app.updater.AppUpdater
 import com.mynotes.app.updater.RemoteVersionInfo
@@ -338,15 +339,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // Reminders
-    fun setReminder(note: Note, triggerAtMs: Long, savedText: String) {
+    fun setReminder(note: Note, triggerAtMs: Long, repeat: String, savedText: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            notesRepo.setReminder(note.id, triggerAtMs)
+            notesRepo.setReminder(note.id, triggerAtMs, repeat)
             ReminderScheduler.scheduleReminder(
                 context = getApplication(),
                 noteId = note.id,
                 title = note.title,
                 body = note.body,
-                triggerAtMs = triggerAtMs
+                triggerAtMs = triggerAtMs,
+                repeat = repeat
             )
             withContext(Dispatchers.Main) { showToast(savedText) }
         }
@@ -413,6 +415,27 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
                 ctx.startActivity(chooser)
+            }
+        }
+    }
+
+    fun shareNoteAsPdf(note: Note, isArabic: Boolean, failText: String) {
+        viewModelScope.launch {
+            val result = PdfExporter.exportNoteToPdf(getApplication(), note, isArabic)
+            result.onSuccess { pdfFile ->
+                val ctx = getApplication<Application>()
+                val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", pdfFile)
+                val intent = Intent(Intent.ACTION_SEND).apply {
+                    type = "application/pdf"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                val chooser = Intent.createChooser(intent, null).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                ctx.startActivity(chooser)
+            }.onFailure {
+                showToast(failText)
             }
         }
     }

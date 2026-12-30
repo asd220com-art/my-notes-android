@@ -60,8 +60,8 @@ class NotesRepository(private val database: AppDatabase) {
         if (ids.isNotEmpty()) noteDao.setLabelForNotes(ids, labelId)
     }
 
-    suspend fun setReminder(id: String, reminderAt: Long) {
-        noteDao.setReminder(id, reminderAt)
+    suspend fun setReminder(id: String, reminderAt: Long, repeat: String = "none") {
+        noteDao.setReminder(id, reminderAt, repeat)
     }
 
     suspend fun emptyTrash() {

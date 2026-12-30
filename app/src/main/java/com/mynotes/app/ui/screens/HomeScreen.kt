@@ -128,6 +128,7 @@ import java.util.Locale
 fun HomeScreen(
     state: HomeUiState,
     onOpenNote: (noteId: String?, type: String) -> Unit,
+    onCreateFromTemplate: (com.mynotes.app.data.model.NoteTemplate) -> Unit,
     onOpenSettings: () -> Unit,
     onSelectSection: (NoteSection, String) -> Unit,
     onSearchActiveChange: (Boolean) -> Unit,
@@ -166,6 +167,7 @@ fun HomeScreen(
     var labelToRename by remember { mutableStateOf<LabelEntity?>(null) }
     var showKillConfirm by remember { mutableStateOf<List<String>?>(null) }
     var showEmptyTrashConfirm by remember { mutableStateOf(false) }
+    var showTemplatesSheet by remember { mutableStateOf(false) }
     var isRefreshing by remember { mutableStateOf(false) }
 
     val activeLabel = state.labels.find { it.id == state.activeLabelId }
@@ -483,6 +485,20 @@ fun HomeScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Surface(
+                        onClick = { showTemplatesSheet = true },
+                        shape = RoundedCornerShape(16.dp),
+                        color = palette.surface,
+                        shadowElevation = 6.dp,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .border(1.dp, palette.cardLine, RoundedCornerShape(16.dp))
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Rounded.Description, contentDescription = s.templates, tint = palette.accent)
+                        }
+                    }
+
+                    Surface(
                         onClick = { onOpenNote(null, "list") },
                         shape = RoundedCornerShape(16.dp),
                         color = palette.surface,
@@ -676,6 +692,13 @@ fun HomeScreen(
             confirmLabel = s.kill,
             onConfirm = onEmptyTrash,
             onDismiss = { showEmptyTrashConfirm = false }
+        )
+    }
+
+    if (showTemplatesSheet) {
+        com.mynotes.app.ui.components.TemplatePickerSheet(
+            onSelectTemplate = onCreateFromTemplate,
+            onDismiss = { showTemplatesSheet = false }
         )
     }
 }

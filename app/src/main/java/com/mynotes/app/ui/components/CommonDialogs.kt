@@ -331,17 +331,19 @@ fun ManageLabelsSheet(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ReminderPickerSheet(
     hasReminder: Boolean,
-    onSelectTimestamp: (Long) -> Unit,
+    initialRepeat: String = "none",
+    onSelectTimestamp: (Long, String) -> Unit,
     onRemove: () -> Unit,
-    onPickCustom: () -> Unit,
+    onPickCustom: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
     val palette = LocalAppPalette.current
     val s = appStrings()
+    var selectedRepeat by remember(initialRepeat) { mutableStateOf(initialRepeat.ifBlank { "none" }) }
 
     fun inOneHour(): Long = System.currentTimeMillis() + 60L * 60L * 1000L
 
@@ -363,6 +365,13 @@ fun ReminderPickerSheet(
         return cal.timeInMillis
     }
 
+    val repeatOptions = listOf(
+        "none" to s.repeatNone,
+        "daily" to s.repeatDaily,
+        "weekly" to s.repeatWeekly,
+        "monthly" to s.repeatMonthly
+    )
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -376,25 +385,58 @@ fun ReminderPickerSheet(
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
             )
+            Text(
+                s.repeatLabel,
+                color = palette.muted,
+                fontSize = 13.sp,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+            )
+            FlowRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                repeatOptions.forEach { (key, label) ->
+                    val on = selectedRepeat == key
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(if (on) palette.accent.copy(alpha = 0.2f) else palette.surface)
+                            .border(1.dp, if (on) palette.accent else palette.line, RoundedCornerShape(14.dp))
+                            .clickable { selectedRepeat = key }
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Text(
+                            text = label,
+                            color = if (on) palette.accent else palette.ink,
+                            fontSize = 13.sp,
+                            fontWeight = if (on) FontWeight.Bold else FontWeight.Normal
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
             SheetOptionRow(
                 label = s.reminderInHour,
                 leading = { Icon(Icons.Rounded.Alarm, null, tint = palette.accent, modifier = Modifier.size(20.dp)) },
-                onClick = { onSelectTimestamp(inOneHour()); onDismiss() }
+                onClick = { onSelectTimestamp(inOneHour(), selectedRepeat); onDismiss() }
             )
             SheetOptionRow(
                 label = s.reminderTonight,
                 leading = { Icon(Icons.Rounded.Alarm, null, tint = palette.accent, modifier = Modifier.size(20.dp)) },
-                onClick = { onSelectTimestamp(tonight9pm()); onDismiss() }
+                onClick = { onSelectTimestamp(tonight9pm(), selectedRepeat); onDismiss() }
             )
             SheetOptionRow(
                 label = s.reminderTomorrow,
                 leading = { Icon(Icons.Rounded.Alarm, null, tint = palette.accent, modifier = Modifier.size(20.dp)) },
-                onClick = { onSelectTimestamp(tomorrow9am()); onDismiss() }
+                onClick = { onSelectTimestamp(tomorrow9am(), selectedRepeat); onDismiss() }
             )
             SheetOptionRow(
                 label = s.reminderCustom,
                 leading = { Icon(Icons.Rounded.Alarm, null, tint = palette.muted, modifier = Modifier.size(20.dp)) },
-                onClick = { onDismiss(); onPickCustom() }
+                onClick = { onDismiss(); onPickCustom(selectedRepeat) }
             )
             if (hasReminder) {
                 SheetOptionRow(
@@ -402,6 +444,72 @@ fun ReminderPickerSheet(
                     isDanger = true,
                     onClick = { onRemove(); onDismiss() }
                 )
+            }
+            Spacer(Modifier.height(16.dp))
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TemplatePickerSheet(
+    onSelectTemplate: (com.mynotes.app.data.model.NoteTemplate) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val palette = LocalAppPalette.current
+    val s = appStrings()
+    val isArabic = LocalIsArabic.current
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = palette.surface2
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Text(
+                s.templates,
+                color = palette.muted,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
+            )
+            com.mynotes.app.data.model.NoteTemplates.ALL.forEach { tpl ->
+                val tintColor = palette.noteColors[tpl.colorKey] ?: palette.surface
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(palette.surface)
+                        .border(1.dp, palette.line, RoundedCornerShape(16.dp))
+                        .clickable {
+                            onSelectTemplate(tpl)
+                            onDismiss()
+                        }
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(14.dp)
+                            .clip(CircleShape)
+                            .background(tintColor)
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = if (isArabic) tpl.titleAr else tpl.titleEn,
+                            color = palette.ink,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = if (isArabic) tpl.subtitleAr else tpl.subtitleEn,
+                            color = palette.muted,
+                            fontSize = 12.sp
+                        )
+                    }
+                }
             }
             Spacer(Modifier.height(16.dp))
         }
