@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Note card -->
+    <path android:pathData="M34,26L68,26Q74,26 74,32L74,76Q74,82 68,82L40,82Q34,82 34,76Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="74"
+                android:endY="82"
+                android:startX="34"
+                android:startY="26"
+                android:type="linear">
+                <item android:color="#5CCFCE" android:offset="0" />
+                <item android:color="#22858B" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Inner subtle lines (RTL feel) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M43,43L65,43M48,54L65,54M43,65L60,65"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.2" />
+    <!-- Gold accent dot -->
+    <path
+        android:fillColor="#F0D78C"
+        android:pathData="M65,33m-3.2,0a3.2,3.2 0,1 1,6.4 0a3.2,3.2 0,1 1,-6.4 0" />
+</vector>

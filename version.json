@@ -1,0 +1,9 @@
+{
+  "versionName": "1.0.0",
+  "versionCode": 1,
+  "apkUrl": "https://github.com/asd220com-art/my-notes-android/releases/download/v1.0.0/MyNotes-v1.0.0.apk",
+  "releaseNotes": "الإصدار الأول الكامل من تطبيق ملاحظاتي الأصلي لنظام Android (Kotlin + Jetpack Compose + Material 3):\n- دعم كامل للغة العربية واتجاه RTL.\n- قاعدة بيانات Room وتخزين إعدادات DataStore.\n- تسجيل صوتي متعدد داخل الملاحظات مع إيقاف مؤقت واستكمال وموجة صوتية حية.\n- تذكيرات وإشعارات للملاحظات.\n- قوائم مهام، صور داخل النص مع التكبير، ألوان الملاحظات، و13 خلفية للمحرر.\n- قفل التطبيق برمز سري 4 أرقام.\n- نسخ احتياطي واستعادة متوافق مع النسخة القديمة والجديدة.\n- نظام تحديث مستقل عبر GitHub Releases.",
+  "sizeBytes": 12753647,
+  "sha256": "4f5f4da4fc0c6d2ce483eb1d6b93cbf93d0aaf1730ccdf04328a3568ed735690",
+  "publishedAt": "2026-12-30T00:00:00Z"
+}
